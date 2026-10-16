@@ -19,9 +19,77 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 60px 24px 24px;
       position: relative;
       color: #0f172a;
+    }
+
+    /* Top Environment Switcher Navigation */
+    .top-nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 5px 6px;
+      border-radius: 9999px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: #0f172a;
+      background: #f1f5f9;
+    }
+
+    .nav-link.active-dev {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(180, 83, 9, 0.15);
+    }
+
+    .nav-link.active-prod {
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.15);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-dev {
+      background-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+    }
+
+    .dot-prod {
+      background-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
     }
 
     .top-left-icon {
@@ -234,6 +302,18 @@
   </style>
 </head>
 <body>
+
+  <!-- Top Environment Switcher -->
+  <nav class="top-nav" aria-label="Environment switcher">
+    <a href="dev.html" class="nav-link">
+      <span class="status-dot dot-dev"></span>
+      Dev Environment
+    </a>
+    <a href="prod.html" class="nav-link">
+      <span class="status-dot dot-prod"></span>
+      Prod Environment
+    </a>
+  </nav>
 
   <!-- Settings Icon -->
   <div class="top-left-icon">

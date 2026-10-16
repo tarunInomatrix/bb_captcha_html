@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in to your account - Development Environment</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px 24px;
+      position: relative;
+      color: #0f172a;
+    }
+
+    /* Top Environment Switcher Navigation */
+    .top-nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 5px 6px;
+      border-radius: 9999px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: #0f172a;
+      background: #f1f5f9;
+    }
+
+    .nav-link.active-dev {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(180, 83, 9, 0.15);
+    }
+
+    .nav-link.active-prod {
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.15);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-dev {
+      background-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+    }
+
+    .dot-prod {
+      background-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    .top-left-icon {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease;
+    }
+
+    .top-left-icon:hover {
+      color: #0f172a;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .env-badge-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .header a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .header a:hover {
+      text-decoration: underline;
+    }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      border: 1px solid #f1f5f9;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper .input-icon {
+      position: absolute;
+      left: 14px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      font-size: 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      color: #0f172a;
+    }
+
+    .input-wrapper input.with-icon {
+      padding-left: 42px;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #94a3b8;
+    }
+
+    .input-wrapper input:focus {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 1px #0f172a;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 44px;
+      background-color: #18181b;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+
+    .btn-primary:hover {
+      background-color: #27272a;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #botbuster-container {
+      margin-top: 8px;
+      margin-bottom: 16px;
+      min-height: 2px;
+    }
+
+    .divider {
+      position: relative;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .divider::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background-color: #e2e8f0;
+    }
+
+    .divider span {
+      position: relative;
+      background-color: #ffffff;
+      padding: 0 12px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .social-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-social {
+      width: 100%;
+      height: 44px;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #0f172a;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .btn-social:hover {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-social svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Configuration metadata box */
+    .config-meta {
+      width: 100%;
+      max-width: 440px;
+      margin-top: 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .config-meta-title {
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .config-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-top: 1px dashed #f1f5f9;
+    }
+
+    .config-meta-row:first-of-type {
+      border-top: none;
+    }
+
+    .config-meta-key {
+      color: #64748b;
+    }
+
+    .config-meta-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: #0f172a;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #000000;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .badge-close {
+      opacity: 0.6;
+      margin-left: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Environment Switcher -->
+  <nav class="top-nav" aria-label="Environment switcher">
+    <a href="dev.html" class="nav-link active-dev">
+      <span class="status-dot dot-dev"></span>
+      Dev Environment
+    </a>
+    <a href="prod.html" class="nav-link">
+      <span class="status-dot dot-prod"></span>
+      Prod Environment
+    </a>
+  </nav>
+
+  <!-- Settings Icon -->
+  <div class="top-left-icon" title="Settings">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="env-badge-header">
+      <span class="status-dot dot-dev"></span>
+      Development Mode
+    </div>
+    <h1>Sign in to your account</h1>
+    <p>Don't have an account? <a href="#">Sign up</a></p>
+  </div>
+
+  <!-- Sign-in Card -->
+  <div class="card">
+    <form id="login-form">
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <div class="input-wrapper">
+          <span class="input-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </span>
+          <input type="email" id="email" class="with-icon" placeholder="Enter your email" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <input type="password" id="password" placeholder="Enter your password" required />
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary">Sign in</button>
+      <div id="botbuster-container"></div>
+    </form>
+
+    <div class="divider">
+      <span>Or continue with</span>
+    </div>
+
+    <div class="social-group">
+      <!-- Google -->
+      <button type="button" class="btn-social">
+        <svg viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <!-- Facebook -->
+      <button type="button" class="btn-social">
+        <svg viewBox="0 0 24 24" fill="#1877F2">
+          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg>
+        Continue with Facebook
+      </button>
+
+      <!-- Instagram -->
+      <button type="button" class="btn-social">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" stroke="#E1306C" fill="none"/>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" stroke="#E1306C"/>
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" stroke="#E1306C"/>
+        </svg>
+        Continue with Instagram
+      </button>
+    </div>
+  </div>
+
+  <!-- Configuration metadata card -->
+  <div class="config-meta">
+    <div class="config-meta-title">
+      <span>Environment Settings (Dev)</span>
+      <span class="status-dot dot-dev"></span>
+    </div>
+    <div class="config-meta-row">
+      <span class="config-meta-key">CDN Script URL</span>
+      <span class="config-meta-val" title="https://botbuste.b-cdn.net/dev/quick-check-inject.js">https://botbuste.b-cdn.net/dev/quick-check-inject.js</span>
+    </div>
+    <div class="config-meta-row">
+      <span class="config-meta-key">API Key</span>
+      <span class="config-meta-val" title="3ee57ddd-2946-449a-9908-8a28d7ce3960">3ee57ddd-2946-449a-9908-8a28d7ce3960</span>
+    </div>
+    <div class="config-meta-row">
+      <span class="config-meta-key">Container ID</span>
+      <span class="config-meta-val">botbuster-container</span>
+    </div>
+  </div>
+
+  <!-- Badge -->
+  <div class="badge">
+    Built with <strong>v0</strong>
+    <span class="badge-close">✕</span>
+  </div>
+
+  <script>
+    const dataApiKey = "3ee57ddd-2946-449a-9908-8a28d7ce3960";
+    const dataActionId = "login";
+    const dataEmailElement = "email";
+    const currentURL = typeof window !== "undefined" ? window.location.href : "";
+    const devCdnUrl = "https://botbuste.b-cdn.net/dev/quick-check-inject.js";
+
+    const injectCdnScript = (userEmail, submitCallback) => {
+      if (typeof window === "undefined") return;
+
+      // 1. Assign the callback to global window so script can invoke it
+      window.onBotbusterSuccess = submitCallback;
+
+      const existingScript = document.getElementById("botbuster-script");
+
+      if (existingScript) {
+        // 2. Script already injected! Update data attribute and trigger manual init
+        existingScript.setAttribute("data-email", userEmail);
+        if (typeof window.initBotbusterSDK === "function") {
+          window.initBotbusterSDK(userEmail, null, true);
+        }
+        return;
+      }
+
+      // 3. Inject script for the first time
+      const script = document.createElement("script");
+      script.id = "botbuster-script";
+      script.src = devCdnUrl;
+      script.async = true;
+      script.setAttribute("data-api-key", dataApiKey);
+      script.setAttribute("data-email", userEmail);
+      script.setAttribute("data-loaded-captcha-url", currentURL);
+      script.setAttribute("data-action-id", dataActionId);
+      script.setAttribute("data-email-element", dataEmailElement);
+      script.setAttribute("data-web-url", currentURL);
+
+      document.body.appendChild(script);
+    };
+
+    const mySubmitLogic = () => {
+      const submitBtn = document.getElementById("submit-btn");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Sign in";
+      console.log("[Dev] Captcha passed! Executing final login API call...");
+      alert("Verification successful (Dev)! Proceeding with login.");
+    };
+
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const userEmail = document.getElementById("email").value.trim();
+      const submitBtn = document.getElementById("submit-btn");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+
+      injectCdnScript(userEmail, mySubmitLogic);
+    });
+  </script>
+</body>
+</html>
